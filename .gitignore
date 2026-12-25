@@ -1,0 +1,35 @@
+# ================= ESP-IDF 构建与依赖产物 =================
+build/
+managed_components/
+
+# 配置文件：只提交 sdkconfig.defaults，忽略本地自动生成的 sdkconfig
+sdkconfig
+sdkconfig.old
+sdkconfig.ci
+
+# 可选：建议保留 dependencies.lock 以锁定组件版本；若不想跟踪取消下面注释
+# dependencies.lock
+
+# ================= 编译器与语言服务缓存 =================
+.clangd
+.cache/
+compile_commands.json
+*.bin
+*.elf
+*.map
+*.o
+*.d
+
+# ================= IDE 与编辑器配置 =================
+.vscode/
+.idea/
+*.code-workspace
+
+# ================= Python / 系统临时文件 =================
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo

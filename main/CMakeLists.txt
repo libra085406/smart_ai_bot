@@ -1,0 +1,9 @@
+idf_component_register(
+    SRCS
+        "main.c"
+        "bsp/bsp_button.c"
+        "bsp/bsp_wifi.c"
+    INCLUDE_DIRS
+        "."
+        "bsp"
+)
