@@ -1,5 +1,9 @@
 #include "bsp_button.h"
 
+#include "esp_log.h"
+#include "button_gpio.h"
+#include "button_adc.h"
+
 #define TAG "bsp_button"
 
 // 两个 ADC 分压按键的设备句柄（共用同一路 ADC 通道，通过不同电压区间区分）
@@ -9,7 +13,7 @@ static button_handle_t sw3_adc_btn_handle = NULL; // 反面按键（原理图位
 /**
  * @brief 初始化门铃前后两个 ADC 按键
  */
-void xiaozhi_button_init(void)
+void bsp_button_init(void)
 {
     // 1. 初始化正面 ADC 按键（对应原理图 SW2，电压范围 0mV ~ 500mV）
     const button_config_t sw2_btn_cfg = {0};
@@ -44,7 +48,7 @@ void xiaozhi_button_init(void)
     }
 }
 
-void xiaozhi_button_register_front_callback(button_event_t event, button_cb_t cb, void *usr_data)
+void bsp_button_register_front_callback(button_event_t event, button_cb_t cb, void *usr_data)
 {
     if (sw2_adc_btn_handle != NULL)
     {
@@ -52,7 +56,7 @@ void xiaozhi_button_register_front_callback(button_event_t event, button_cb_t cb
     }
 }
 
-void xiaozhi_button_register_back_callback(button_event_t event, button_cb_t cb, void *usr_data)
+void bsp_button_register_back_callback(button_event_t event, button_cb_t cb, void *usr_data)
 {
     if (sw3_adc_btn_handle != NULL)
     {

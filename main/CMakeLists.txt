@@ -3,7 +3,10 @@ idf_component_register(
         "main.c"
         "bsp/bsp_button.c"
         "bsp/bsp_wifi.c"
+        "bsp/bsp_lcd.c"
+        "ui/ui_display.c"
     INCLUDE_DIRS
         "."
         "bsp"
+        "ui"
 )

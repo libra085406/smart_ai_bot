@@ -1,4 +1,22 @@
 #include "bsp_wifi.h"
+#include "ui_display.h"
+
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "freertos/event_groups.h"
+#include <string.h>
+#include "esp_system.h"
+#include "esp_wifi.h"
+#include "esp_event.h"
+#include "esp_log.h"
+#include "nvs_flash.h"
+
+#include "lwip/err.h"
+#include "lwip/sys.h"
+
+#include <network_provisioning/manager.h>
+#include <network_provisioning/scheme_ble.h>
+#include "qrcode.h"
 
 #define TAG "bsp_wifi"
 
@@ -15,7 +33,7 @@ static EventGroupHandle_t s_wifi_event_group;
 // 内部辅助函数声明
 static void get_device_service_name(char *service_name, size_t max);
 static void wifi_prov_print_qr(const char *name, const char *username, const char *pop, const char *transport);
-static void xiaozhi_wifi_nvs_init(void);
+static void bsp_wifi_nvs_init(void);
 
 /**
  * @brief Wi-Fi、IP 及蓝牙配网全局事件回调函数
@@ -126,16 +144,16 @@ static void event_handler(void *arg, esp_event_base_t event_base,
     }
 }
 
-void xiaozhi_wifi_reset(void)
+void bsp_wifi_reset(void)
 {
     esp_wifi_restore();
     esp_restart();
 }
 
-void xiaozhi_wifi_init(void)
+void bsp_wifi_init(void)
 {
     // 1. 初始化 NVS（用于持久化存储 Wi-Fi 账号密码）与底层网络协议栈
-    xiaozhi_wifi_nvs_init();
+    bsp_wifi_nvs_init();
     ESP_ERROR_CHECK(esp_netif_init());
     ESP_ERROR_CHECK(esp_event_loop_create_default());
     s_wifi_event_group = xEventGroupCreate();
@@ -296,8 +314,9 @@ static void wifi_prov_print_qr(const char *name, const char *username, const cha
     }
 
     ESP_LOGI(TAG, "请使用 Espressif 配网 App 扫描下方二维码进行配网：");
-    esp_qrcode_config_t cfg = ESP_QRCODE_CONFIG_DEFAULT();
-    esp_qrcode_generate(&cfg, payload);
+    // esp_qrcode_config_t cfg = ESP_QRCODE_CONFIG_DEFAULT();
+    // esp_qrcode_generate(&cfg, payload);
+    ui_show_qrcode(payload); // 将二维码通过lvgl接口函数显示出来
     ESP_LOGI(TAG, "若终端无法正常显示二维码，可复制以下链接到浏览器打开：\n%s?data=%s",
              QRCODE_BASE_URL, payload);
 }
@@ -305,7 +324,7 @@ static void wifi_prov_print_qr(const char *name, const char *username, const cha
 /**
  * @brief 初始化非易失性存储 (NVS)，若分区满或版本不兼容则自动擦除重建
  */
-static void xiaozhi_wifi_nvs_init(void)
+static void bsp_wifi_nvs_init(void)
 {
     esp_err_t ret = nvs_flash_init();
     if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND)

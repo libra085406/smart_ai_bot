@@ -1,11 +1,10 @@
-#include <stdio.h>
-
 #include "bsp/bsp_button.h"
 #include "bsp/bsp_wifi.h"
+#include "ui/ui_display.h"
 
 #include "esp_log.h"
 
-#define TAG "xiaozhi_main"
+#define TAG "bsp_main"
 
 static void button_register(void *button_handle, void *usr_data)
 {
@@ -24,17 +23,17 @@ static void button_register(void *button_handle, void *usr_data)
     {
         // [场景3：背面按键长按] 清除 Wi-Fi 配网信息并重启进入重新配网模式
         ESP_LOGI(TAG, "背面按键长按：重置 Wi-Fi 配网");
-        xiaozhi_wifi_reset();
+        bsp_wifi_reset();
     }
 }
 
 void app_main(void)
 {
-    xiaozhi_button_init();
-
-    xiaozhi_wifi_init();
-
-    xiaozhi_button_register_front_callback(BUTTON_SINGLE_CLICK, button_register, (void *)1);
-    xiaozhi_button_register_back_callback(BUTTON_SINGLE_CLICK, button_register, (void *)2);
-    xiaozhi_button_register_back_callback(BUTTON_LONG_PRESS_START, button_register, (void *)3);
+    bsp_button_init();
+    bsp_button_register_front_callback(BUTTON_SINGLE_CLICK, button_register, (void *)1);
+    bsp_button_register_back_callback(BUTTON_SINGLE_CLICK, button_register, (void *)2);
+    bsp_button_register_back_callback(BUTTON_LONG_PRESS_START, button_register, (void *)3);
+    
+    ui_display_lvgl_init();
+    bsp_wifi_init();
 }
