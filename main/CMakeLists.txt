@@ -5,8 +5,14 @@ idf_component_register(
         "bsp/bsp_wifi.c"
         "bsp/bsp_lcd.c"
         "ui/ui_display.c"
+        "utils/uuid.c"
+        "utils/nvs_settings.c"
+        "bsp/bsp.c"
+        "app/ota.c"
     INCLUDE_DIRS
         "."
         "bsp"
         "ui"
+        "utils"
+        "app"
 )

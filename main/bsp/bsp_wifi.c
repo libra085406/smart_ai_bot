@@ -33,7 +33,6 @@ static EventGroupHandle_t s_wifi_event_group;
 // 内部辅助函数声明
 static void get_device_service_name(char *service_name, size_t max);
 static void wifi_prov_print_qr(const char *name, const char *username, const char *pop, const char *transport);
-static void bsp_wifi_nvs_init(void);
 
 /**
  * @brief Wi-Fi、IP 及蓝牙配网全局事件回调函数
@@ -152,8 +151,7 @@ void bsp_wifi_reset(void)
 
 void bsp_wifi_init(void)
 {
-    // 1. 初始化 NVS（用于持久化存储 Wi-Fi 账号密码）与底层网络协议栈
-    bsp_wifi_nvs_init();
+    // 1. 初始化底层网络协议栈
     ESP_ERROR_CHECK(esp_netif_init());
     ESP_ERROR_CHECK(esp_event_loop_create_default());
     s_wifi_event_group = xEventGroupCreate();
@@ -270,6 +268,37 @@ void bsp_wifi_init(void)
     ESP_LOGI(TAG, "Wi-Fi 初始化及联网流程完成，网络已就绪");
 }
 
+esp_err_t bsp_wifi_get_info(bsp_wifi_info_t *info)
+{
+    if (info == NULL)
+    {
+        return ESP_ERR_INVALID_ARG;
+    }
+
+    // 先清空并给 IP 设个默认值，防止未联网时里面是乱码
+    memset(info, 0, sizeof(bsp_wifi_info_t));
+    strncpy(info->ip, "0.0.0.0", sizeof(info->ip) - 1);
+
+    // 1. 读取 Wi-Fi 信息并拷贝进 info
+    wifi_ap_record_t ap_info = {0};
+    if (esp_wifi_sta_get_ap_info(&ap_info) == ESP_OK)
+    {
+        snprintf(info->ssid, sizeof(info->ssid), "%s", (const char *)ap_info.ssid);
+        info->rssi = ap_info.rssi;
+        info->channel = ap_info.primary;
+    }
+
+    // 2. 直接把 IP 格式化进 info->ip
+    esp_netif_t *sta_netif = esp_netif_get_handle_from_ifkey("WIFI_STA_DEF");
+    esp_netif_ip_info_t ip_info = {0};
+    if (sta_netif != NULL && esp_netif_get_ip_info(sta_netif, &ip_info) == ESP_OK)
+    {
+        snprintf(info->ip, sizeof(info->ip), IPSTR, IP2STR(&ip_info.ip));
+    }
+
+    return ESP_OK;
+}
+
 /**
  * @brief 基于 STA MAC 地址后三字节生成唯一的蓝牙配网广播名称（如 PROV_9EA928）
  * @param service_name 输出名称字符串缓冲区
@@ -319,18 +348,4 @@ static void wifi_prov_print_qr(const char *name, const char *username, const cha
     ui_show_qrcode(payload); // 将二维码通过lvgl接口函数显示出来
     ESP_LOGI(TAG, "若终端无法正常显示二维码，可复制以下链接到浏览器打开：\n%s?data=%s",
              QRCODE_BASE_URL, payload);
-}
-
-/**
- * @brief 初始化非易失性存储 (NVS)，若分区满或版本不兼容则自动擦除重建
- */
-static void bsp_wifi_nvs_init(void)
-{
-    esp_err_t ret = nvs_flash_init();
-    if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND)
-    {
-        ESP_ERROR_CHECK(nvs_flash_erase());
-        ret = nvs_flash_init();
-    }
-    ESP_ERROR_CHECK(ret);
 }

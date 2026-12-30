@@ -18,3 +18,4 @@ dependencies:
   espressif/qrcode: ^0.2.0
   espressif/network_provisioning: ^1.5.0
   espressif/esp_lvgl_port: ^2.9.3
+  espressif/cjson: ^1.7.19~2

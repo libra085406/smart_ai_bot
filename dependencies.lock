@@ -13,6 +13,16 @@ dependencies:
       registry_url: https://components.espressif.com/
       type: service
     version: 4.2.3
+  espressif/cjson:
+    component_hash: e788323270d90738662d66fffa910bfe1fba019bba087f01557e70c40485b469
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=5.0'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.7.19~2
   espressif/cmake_utilities:
     component_hash: afc935d5a93cda71ce3223b817de128d07484439d585e6fe613bde820e17f36a
     dependencies:
@@ -102,10 +112,11 @@ dependencies:
     version: 9.6.0
 direct_dependencies:
 - espressif/button
+- espressif/cjson
 - espressif/esp_lvgl_port
 - espressif/network_provisioning
 - espressif/qrcode
 - idf
-manifest_hash: ae929aae3034cdefe1325c5be58a311662ade90c7ccd085de8c38b185d14d2e1
+manifest_hash: 7186f2403fda8ad0c0e8b60f07c6e9794c6252f39c7d312b96a0692f8d1a3582
 target: esp32s3
 version: 3.0.0

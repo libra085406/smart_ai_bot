@@ -1,6 +1,8 @@
 #include "bsp/bsp_button.h"
 #include "bsp/bsp_wifi.h"
 #include "ui/ui_display.h"
+#include "app/ota.h"
+#include "utils/nvs_settings.h"
 
 #include "esp_log.h"
 
@@ -29,11 +31,16 @@ static void button_register(void *button_handle, void *usr_data)
 
 void app_main(void)
 {
+    nvs_settings_init();
+
     bsp_button_init();
     bsp_button_register_front_callback(BUTTON_SINGLE_CLICK, button_register, (void *)1);
     bsp_button_register_back_callback(BUTTON_SINGLE_CLICK, button_register, (void *)2);
     bsp_button_register_back_callback(BUTTON_LONG_PRESS_START, button_register, (void *)3);
-    
+
     ui_display_lvgl_init();
     bsp_wifi_init();
+
+    ota_result_t ota_result;
+    ota_check_version(&ota_result);
 }

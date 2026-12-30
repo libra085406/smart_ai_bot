@@ -1,0 +1,27 @@
+{
+    "server_time": {
+        "timestamp": 1798631558114,
+        "timezone_offset": 480
+    },
+    "firmware": {
+        "version": "1.0.1",
+        "url": ""
+    },
+    "mqtt": {
+        "endpoint": "api.tenclass.net",
+        "client_id": "GID_test@@@9c_13_9e_9e_a9_28@@@bd1a1016-d7bf-4ec6-b3ea-c15b29687c14",
+        "username": "eyJpcCI6IjExNS41My4yMTIuNDkiLCJjIjowfQ==",
+        "password": "FtL1UfhDU8gbpqe2t3b/g38MycsBa1Nt78S/nBz3evI=",
+        "publish_topic": "device-server",
+        "subscribe_topic": "null"
+    },
+    "websocket": {
+        "url": "wss://api.tenclass.net/xiaozhi/v1/",
+        "token": "83213e4f-28e3-47c2-8890-571da7596b00"
+    },
+    "activation": {
+        "code": "190738",
+        "message": "xiaozhi.me\n190738",
+        "challenge": "cb4c7f14-65ce-40e3-9bd9-1d3999c3cf06"
+    }
+}
